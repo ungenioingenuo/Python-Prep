@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Rima y compás</title>
+<meta name="claude:search" content="Analizador de poemas en español. Se pega un poema y muestra sílabas métricas, sinalefas, acentos, rimas, tipo de estrofa y estadísticas, dibujado como una partitura de puntos sobre fondo rosa. Incluye un apartado para aprender con poemas clásicos parecidos, lecciones y ejercicios. También: escansión, contador de sílabas, detector de rimas, métrica poética.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Literata:opsz,wght@7..72,400;7..72,650&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0c1c);--ink:light-dark(#2a1030,#f8e8ee);--rosa:light-dark(#f6b7c4,#4b1b38);--rosa2:light-dark(#fde7ec,#2c1229);--rojo:light-dark(#c4211a,#ff8468);--ciruela:light-dark(#4b1d52,#f6b7c4);--sobre:light-dark(#fff,#2a1030);--suave:light-dark(#6d5272,#c9acc4);--linea:light-dark(#e3c6d0,#553049)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.rosa{background:var(--rosa)}.claro{background:var(--rosa2)}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:21px}
+p{margin:.5em 0;max-width:68ch}a{color:inherit}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding-block:18px 0!important}
+nav{display:flex;gap:6px}nav a{padding:10px 18px;min-height:44px;border-radius:22px;text-decoration:none;font-weight:600}
+nav a[aria-current]{background:var(--ciruela);color:var(--sobre)}
+button,select,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:1.5px solid var(--ciruela);background:transparent;border-radius:22px;padding:8px 18px;font-weight:600;cursor:pointer}
+select{background:var(--bg);max-width:100%}option{background:var(--bg);color:var(--ink)}
+button.pri{background:var(--ciruela);color:var(--sobre)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.mesa{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.mesa{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.editor{position:sticky;top:16px;align-self:start}.editor textarea{height:min(58vh,560px)}}
+label{font-weight:600}textarea{display:block;width:100%;height:190px;margin:8px 0 12px;padding:16px;border:0;border-radius:14px;background:var(--bg);font:17px/1.6 Literata,Georgia,serif;resize:vertical}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.op{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.op input{width:20px;height:20px;accent-color:var(--ciruela);flex:none}
+.sub{font-size:18px;margin:.4em 0 1em}.nota{color:var(--suave);font-size:14px}.rosa .nota{color:var(--ink)}
+.estrofa{background:var(--bg);border-radius:14px;padding:10px 16px;margin-top:14px}
+.cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--suave);padding:4px 0 6px}
+.v summary{display:grid;grid-template-columns:22px minmax(0,1fr) auto 34px;gap:10px;align-items:center;padding:5px 0;cursor:pointer;list-style:none;border-radius:8px}
+.v summary::-webkit-details-marker{display:none}.v summary:hover{background:var(--rosa2)}
+.num{font-size:13px;color:var(--suave);text-align:right}
+.silabas{display:flex;flex-wrap:wrap;row-gap:4px;font:18px/1.35 Literata,Georgia,serif}
+.s{display:inline-flex;flex-direction:column;align-items:center;white-space:pre}.w{display:inline-flex;flex-wrap:wrap;margin-right:.42em}.cols h3:not(:first-child){margin-top:26px}
+.s i{width:5px;height:5px;border-radius:50%;background:var(--suave);opacity:.55;margin:6px 0}
+.s.t{font-weight:650}.s.t i{width:13px;height:13px;margin:2px 0;background:var(--ciruela);opacity:1}.s.f i{background:var(--rojo)}
+.s u{text-decoration:none;color:var(--rojo);font-weight:400}.ces{align-self:stretch;width:2px;background:var(--rojo);margin:2px 4px 2px 10px}
+.med{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.med.mal{color:var(--rojo);text-decoration:underline wavy 1.5px;text-underline-offset:4px}
+.let{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#2a1030}.let.no{color:var(--suave)}
+.det{margin:2px 0 12px 32px;font-size:15px}.det p{margin:.25em 0}
+.cifras{display:grid;gap:22px 32px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:20px 0 36px}.cifras b{display:block;font:400 40px/1 "Young Serif",Georgia,serif}
+.cols{display:grid;gap:36px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.barra{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}.barra span:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pista{height:18px;background:var(--rosa2);border-radius:4px;overflow:hidden}.claro .pista{background:var(--bg)}.pista i{display:block;height:100%;background:var(--ciruela)}
+.perfil{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px}.perfil div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}.perfil i{display:block;background:var(--ciruela);border-radius:4px 4px 0 0;min-height:2px}.perfil .fin i{background:var(--rojo)}
+ul{padding-left:1.1em;margin:.6em 0}li{margin:.35em 0}
+.rima{display:flex;gap:12px;align-items:flex-start;margin:10px 0}.rima .let{flex:none}
+.poemas{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin-top:20px}
+.poema{background:var(--bg);border-radius:14px;padding:20px;display:flex;flex-direction:column}.enblanco .poema{background:var(--rosa2)}
+.poema pre{font:16px/1.55 Literata,Georgia,serif;white-space:pre-wrap;margin:12px 0;overflow-wrap:anywhere}.poema p{margin:.3em 0}.poema .fila{margin-top:auto;padding-top:12px}
+.poema summary{cursor:pointer;font-weight:600;min-height:32px}
+.lec{border-top:1.5px solid var(--linea);padding-top:16px}.ej{background:var(--rosa2);border-radius:12px;padding:10px 14px;margin-top:10px}.claro .ej{background:var(--bg)}
+.reto{background:var(--bg);border-radius:14px;padding:clamp(18px,3vw,32px);margin-top:18px}.reto .verso{font:clamp(20px,3vw,28px)/1.35 Literata,Georgia,serif;margin:10px 0 18px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="rosa"><header class="band"><h1>Rima y compás</h1>
+<nav aria-label="Apartados"><a href="#analizar" id="n-analizar">Analizar</a><a href="#aprender" id="n-aprender">Aprender</a></nav></header></div>
+
+<main id="v-analizar">
+<section class="band rosa"><div class="mesa">
+<div class="editor"><label for="poema">Tu poema</label>
+<textarea id="poema" spellcheck="false" placeholder="Escribe o pega un poema, un verso por línea. Deja una línea en blanco entre estrofas."></textarea>
+<div class="fila"><button id="limpiar">Limpiar</button><button id="deshacer" disabled>Deshacer</button><button id="copiar">Copiar informe</button></div>
+<label class="op"><input type="checkbox" id="seseo" checked>Rimar con seseo y yeísmo (casa / caza)</label>
+<label class="op"><input type="checkbox" id="ajuste" checked>Buscar licencias para ajustar la medida</label>
+</div>
+<div id="partitura" aria-live="polite"></div></div></section>
+<div id="informe"></div>
+</main>
+
+<main id="v-aprender" hidden>
+<section class="band rosa" id="s-parecidos"></section>
+<section class="band enblanco"><h2>Poemas de ejemplo por forma</h2>
+<p>Cada uno se puede abrir en el analizador para ver su partitura.</p>
+<label for="filtro">Mostrar</label> <select id="filtro"></select>
+<div class="poemas" id="biblioteca"></div></section>
+<section class="band claro"><h2>Lo esencial de la métrica</h2><div class="cols" id="lecciones" style="margin-top:24px"></div></section>
+<section class="band rosa"><h2>Pon a prueba el oído</h2><p>Versos reales de la biblioteca. Mide primero en voz alta y luego responde.</p><div class="reto" id="reto"></div></section>
+</main>
+
+<script src="motor.js"></script><script src="biblioteca.js"></script><script src="app.js"></script>
+</body></html>
